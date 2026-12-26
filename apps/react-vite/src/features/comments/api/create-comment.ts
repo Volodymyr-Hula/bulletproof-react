@@ -7,9 +7,15 @@ import { Comment } from '@/types/api';
 
 import { getInfiniteCommentsQueryOptions } from './get-comments';
 
+export const MAX_COMMENT_LENGTH = 500;
+export const COMMENT_TOO_LONG_MESSAGE = `Comment can be at most ${MAX_COMMENT_LENGTH} characters`;
+
 export const createCommentInputSchema = z.object({
   discussionId: z.string().min(1, 'Required'),
-  body: z.string().min(1, 'Required'),
+  body: z
+    .string()
+    .min(1, 'Required')
+    .max(MAX_COMMENT_LENGTH, COMMENT_TOO_LONG_MESSAGE),
 });
 
 export type CreateCommentInput = z.infer<typeof createCommentInputSchema>;
