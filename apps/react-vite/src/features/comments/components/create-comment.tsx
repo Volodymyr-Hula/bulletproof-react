@@ -1,12 +1,16 @@
 import { Plus } from 'lucide-react';
+import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormDrawer, Textarea } from '@/components/ui/form';
 import { useNotifications } from '@/components/ui/notifications';
+import { cn } from '@/utils/cn';
 
 import {
   useCreateComment,
   createCommentInputSchema,
+  MAX_COMMENT_LENGTH,
+  COMMENT_TOO_LONG_MESSAGE,
 } from '../api/create-comment';
 
 type CreateCommentProps = {
@@ -15,6 +19,7 @@ type CreateCommentProps = {
 
 export const CreateComment = ({ discussionId }: CreateCommentProps) => {
   const { addNotification } = useNotifications();
+  const counterId = React.useId();
   const createCommentMutation = useCreateComment({
     discussionId,
     mutationConfig: {
@@ -63,13 +68,34 @@ export const CreateComment = ({ discussionId }: CreateCommentProps) => {
           },
         }}
       >
-        {({ register, formState }) => (
-          <Textarea
-            label="Body"
-            error={formState.errors['body']}
-            registration={register('body')}
-          />
-        )}
+        {({ register, formState, watch }) => {
+          const commentLength = watch('body').length;
+          const isOverLimit = commentLength > MAX_COMMENT_LENGTH;
+
+          return (
+            <div>
+              <Textarea
+                label="Body"
+                error={
+                  isOverLimit
+                    ? { type: 'too_big', message: COMMENT_TOO_LONG_MESSAGE }
+                    : formState.errors['body']
+                }
+                registration={register('body')}
+                aria-describedby={counterId}
+              />
+              <p
+                id={counterId}
+                className={cn(
+                  'mt-1 text-sm',
+                  isOverLimit ? 'text-red-500' : 'text-muted-foreground',
+                )}
+              >
+                {commentLength} of {MAX_COMMENT_LENGTH} characters used
+              </p>
+            </div>
+          );
+        }}
       </Form>
     </FormDrawer>
   );
